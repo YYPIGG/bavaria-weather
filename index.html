@@ -99,6 +99,22 @@ section.day{scroll-margin-top:72px;padding-top:26px}
 .it .rest{color:var(--mute);font-size:13px;flex-basis:100%}
 .it.cx .dp,.it.cx .ln{text-decoration:line-through;color:var(--mute)}
 .live .msg{font-size:13px;color:var(--mute);padding:6px 0}
+.tc{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:12px 14px}
+.tc>h3{margin:2px 2px 6px;font-size:18px}
+.tc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px 18px}
+.tc li{display:flex;gap:10px;padding:8px 2px;border-top:1px dashed var(--line);font-size:14px}
+.tc li .e{font-size:20px;line-height:1.2;flex:none}
+.tc li b{display:block;font-size:15px}
+.tc li a{font-size:13px;text-decoration:none;white-space:nowrap}
+#prep{padding-top:26px;scroll-margin-top:72px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.ck section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ck h3{margin:0 0 6px;font-size:17px}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);font-size:14px;cursor:pointer}
+.ck label:first-of-type{border-top:0}
+.ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.ck input:checked+span{color:var(--mute);text-decoration:line-through}
+.prog{font-size:14px;color:var(--mute)}
 .cd{display:inline-block;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .cd.past{background:var(--line);color:var(--mute)}
 @media(max-width:480px){.leg{grid-template-columns:1fr}.lt{text-align:left;display:flex;gap:10px;align-items:baseline}}
@@ -238,6 +254,82 @@ const T={
    q:[P.hbf,P.muc_ap],l:[DBQ('München Hbf','Flughafen München','2026-12-12','08:30'),GM('München Hauptbahnhof','Munich Airport Terminal 2')]}
  ]
 };
+// ── 行前準備清單（勾選狀態存在這支手機的瀏覽器裡） ──
+const PREP=[
+ {h:'🎫 車票',i:[
+  ['bt','買 Bayern-Ticket：一張最多 5 人，6 位大人買 2 張（例如 3＋3）。4 歲小孩免費、不佔名額。'],
+  ['bt-name','Bayern-Ticket 要寫上每位付費乘客的全名，先準備好護照上的英文姓名。'],
+  ['bt-9','平日（週一至週五）09:00 後才生效：12/8（二）搭 09:00 那班剛好，不要搭更早的。12/5、12/6 是週末，整天都能用。'],
+  ['obb','12/6 Mittenwald ↔ Seefeld 在奧地利，要另買 ÖBB 車票（或 Werdenfels 票加購 +Innsbruck）。'],
+  ['zug','楚格峰票在加米施 Zugspitzbahnhof 售票處買；6 歲以下隨父母免費。'],
+  ['apps','手機裝好：DB Navigator（火車）、Uber 或 FREENOW（叫車）。']]},
+ {h:'🧥 衣物與裝備',i:[
+  ['snow','小孩：全套雪衣、防水手套、毛帽、太陽眼鏡（楚格峰約 −10°C、風大、雪地反光強）。'],
+  ['boots','全家防滑防水鞋（新天鵝堡上坡、聖誕市集地面可能結冰）。'],
+  ['carrier','12/9 新天鵝堡帶「背帶」不帶推車：上坡步行 30–40 分，4 歲走不完全程。'],
+  ['ear','搭齒軌火車、纜車時讓小孩喝水或吃東西，減輕耳壓不適。']]},
+ {h:'🧾 其他',i:[
+  ['card','小孩口袋放一張寫有家長手機號碼的卡片（聖誕市集人很多）。'],
+  ['coins','準備零錢：車站廁所要收費；聖誕市集熱紅酒杯要押金（Pfand），還杯退錢。小孩可點 Kinderpunsch（無酒精熱飲）。'],
+  ['sun','12/5（六）先買好 12/6 的早餐、零食、水和常用藥：週日超市和藥局都不開（只有值班藥局 Notdienst）。'],
+  ['taxi','7 人搭計程車：一般計程車只坐 4 人，要叫大型計程車（Großraumtaxi）或分兩台，並說明需要兒童座椅。'],
+  ['tax','退稅：同一家店、同一天、單張收據滿 €50.01 才能退。要退稅的東西在託運行李前，先到機場海關蓋章。'],
+  ['dark','12 月日落約 16:30，戶外行程盡量排在下午 4 點前。']]}
+];
+const PK='bav-prep';
+let DONE={};try{DONE=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+function prepHtml(){
+ const all=PREP.flatMap(g=>g.i),n=all.filter(x=>DONE[x[0]]).length;
+ return`<section id="prep"><div class="dh"><h2>✅ 行前準備</h2><span class="prog num" id="prog">已完成 ${n} / ${all.length}</span><p>勾選會記在這支手機的瀏覽器裡。</p></div><div class="ck">`+
+ PREP.map(g=>`<section><h3>${g.h}</h3>${g.i.map(([k,t])=>`<label><input type="checkbox" data-ck="${k}"${DONE[k]?' checked':''}><span>${esc(t)}</span></label>`).join('')}</section>`).join('')+'</div></section>';
+}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;DONE[c.dataset.ck]=c.checked;try{localStorage.setItem(PK,JSON.stringify(DONE))}catch(_){}
+ const all=PREP.flatMap(g=>g.i);const p=document.getElementById('prog');if(p)p.textContent=`已完成 ${all.filter(x=>DONE[x[0]]).length} / ${all.length}`});
+// ── 每日提醒與推薦 ──
+const M=q=>`https://www.google.com/maps/search/?api=1&query=${E(q)}`;
+const TIPS={
+ dec05:{h:'💡 今天要注意',i:[
+  {e:'🛒',n:'今晚買齊明天的東西',d:'12/6 是週日，加米施和西菲爾德的超市、藥局都不開。今晚先買好早餐、零食、水和常用藥。'},
+  {e:'🏨',n:'住宿就在車站對面',d:'下車過馬路就到 moun10，不用叫車。'}]},
+ dec06:{h:'💡 今天要注意',i:[
+  {e:'🚫',n:'週日商店休息',d:'德國和奧地利週日商店、超市都休；西菲爾德的聖誕市集、餐廳照常營業。'},
+  {e:'🎫',n:'跨國車票',d:'Mittenwald→Seefeld 這段要有 ÖBB 車票，Bayern-Ticket 不適用。'}]},
+ dec07:{h:'💡 今天要注意',i:[
+  {e:'🧤',n:'山上約 −10°C',d:'小孩穿全套雪衣、手套、帽子、太陽眼鏡；冰川平台雪地反光強。'},
+  {e:'👂',n:'耳壓',d:'上下山時讓小孩喝水或吃東西。'},
+  {e:'👶',n:'6 歲以下免費',d:'楚格峰票小孩隨父母免費，在加米施 Zugspitzbahnhof 售票處買票。'}]},
+ dec08:{h:'🍽️ 慕尼黑第一天推薦',i:[
+  {e:'🧳',n:'飯店 15:00 才能入住',d:'中午到可以先寄放行李，再去逛 dm、EDEKA、Müller。',m:'AdvaStay by KING\'s, Dachauer Str. 12, München'},
+  {e:'🍺',n:'皇家啤酒屋 Hofbräuhaus',d:'很熱鬧、人很多。7 人加小孩，建議 17:30 之前就到，比較容易找到位子。',m:'Hofbräuhaus München'},
+  {e:'🥨',n:'備案：Augustiner-Keller',d:'在 Arnulfstraße，從飯店走路約 10 分鐘。空間大，比較適合帶小孩的大家庭。',m:'Augustiner-Keller München Arnulfstraße'},
+  {e:'🍜',n:'長輩想吃米飯麵食',d:'總站南邊 Schillerstraße 一帶亞洲餐廳很多，離飯店近。',m:'Schillerstraße München Restaurant'}]},
+ dec09:{h:'💡 今天要注意',i:[
+  {e:'🎒',n:'帶背帶，不帶推車',d:'到城堡要上坡走 30–40 分鐘，冬天路面可能結冰。'},
+  {e:'⏰',n:'07:50 前到 ZOB 8 號月台',d:'08:10 報到、08:30 發車；遲到沒趕上不退費。'}]},
+ dec10:{h:'💡 今天要注意',i:[
+  {e:'⏰',n:'07:30 前到 ZOB 8 號月台',d:'07:45 集合、08:00 準時發車。'},
+  {e:'❄️',n:'湖邊冷、風大',d:'冬天國王湖可能結冰，行程可能調整；船票是否包含，出發前跟業者確認。'}]},
+ dec11:{h:'🗺️ 慕尼黑市區建議路線',i:[
+  {e:'1️⃣',n:'穀物市場 Viktualienmarkt 早餐',d:'Schmalznudel（炸甜甜圈）在 Café Frischhut；豬肉麵包可以試。',m:'Viktualienmarkt München'},
+  {e:'2️⃣',n:'瑪麗恩廣場看機械鐘',d:'每天 11:00、12:00 演出，免費，小孩通常很喜歡。從市場走路 5 分鐘。',m:'Marienplatz München Glockenspiel'},
+  {e:'3️⃣',n:'慕尼黑皇宮 Residenz',d:'冬季 10:00–17:00，16:00 最後入場。帶 4 歲小孩建議只看寶物館（Schatzkammer），看皇冠和珠寶。',m:'Residenz München Residenzstraße 1'},
+  {e:'4️⃣',n:'皇宮中庭聖誕村',d:'規模小、適合小孩，入口在 Residenzstraße，開到 12/22。',m:'Weihnachtsdorf Kaiserhof Residenz München'},
+  {e:'5️⃣',n:'Wittelsbacherplatz 中世紀聖誕市集',d:'開到 12/23。',m:'Mittelaltermarkt Wittelsbacherplatz München'},
+  {e:'⛸️',n:'回程順路：卡爾廣場溜冰場',d:'Eiszauber am Stachus，市中心溜冰場，離飯店近。',m:'Eiszauber Karlsplatz Stachus München'}]},
+ dec12:{h:'💡 今天要注意',i:[
+  {e:'🧾',n:'要退稅就提早出門',d:'託運行李前要先到海關蓋章，排隊可能要一段時間。有退稅的話，建議 08:00 就出發。'},
+  {e:'✈️',n:'BR72 在第二航廈',d:'S-Bahn 機場站在兩座航廈中間，跟著 Terminal 2 指標走。'}]}
+};
+const SHOP={h:'🛍️ 慕尼黑採買與美食',i:[
+  {e:'☕',n:'Dallmayr',d:'百年老字號食品館，買咖啡、巧克力、禮盒伴手禮。',m:'Dallmayr Dienerstraße München'},
+  {e:'🏠',n:'Manufactum',d:'德國製生活用品和文具，跟 Dallmayr 同一條街。',m:'Manufactum München Dienerstraße'},
+  {e:'🎄',n:'Ludwig Beck',d:'瑪麗恩廣場旁的百貨，聖誕節的樓層很好逛。',m:'Ludwig Beck München Marienplatz'},
+  {e:'🔪',n:'Kustermann',d:'大型廚具店，有德國刀具和鍋具（Zwilling、WMF、Fissler）。',m:'Kustermann München Viktualienmarkt'},
+  {e:'🧸',n:'Müller',d:'藥妝之外還有大型玩具區，適合小孩去逛。',m:'Müller Drogerie München Innenstadt'},
+  {e:'🌭',n:'白香腸 Weißwurst',d:'傳統上中午前吃，配甜芥末和鹼水麵包；可以去瑪麗恩廣場附近的 Weisses Bräuhaus。',m:'Weisses Bräuhaus München Tal'},
+  {e:'🍖',n:'烤豬腳 Schweinshaxe',d:'瑪麗恩廣場附近的 Haxnbauer。',m:'Haxnbauer München'},
+  {e:'🎁',n:'Kripperlmarkt 耶誕馬槽市集',d:'在 Rindermarkt，賣耶誕馬槽人偶和裝飾。',m:'Kripperlmarkt Rindermarkt München'}]};
+function tipCard(t){if(!t)return'';return`<section class="tc"><h3>${t.h}</h3><ul>${t.i.map(x=>`<li><span class="e" aria-hidden="true">${x.e}</span><div><b>${esc(x.n)}</b>${esc(x.d)}${x.m?` <a href="${M(x.m)}" target="_blank" rel="noopener">地圖 ↗</a>`:''}</div></li>`).join('')}</ul></section>`}
 const berlin=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
 function cdHtml(day,times){
  const n=berlin();if(n.d!==day.d)return'';
@@ -330,8 +422,8 @@ function card(k,day){
  return `<article class="rc"><div class="rt"><div><h3>${esc(r.n)}</h3><small class="num">海拔約 ${r.a} m</small></div>${now}</div>${strip}${r.note?`<div class="note">${esc(r.note)}</div>`:''}${cams}${links}</article>`;
 }
 function render(){
- document.getElementById('nav').innerHTML=D.map(d=>`<a href="#${d.id}" data-id="${d.id}" class="${d.d===today?'today':''}"><b>${md(d.d)}</b>${d.w}・${esc(d.s)}</a>`).join('');
- document.getElementById('main').innerHTML=D.map(d=>`<section class="day" id="${d.id}"><div class="dh"><span class="num">${md(d.d)}</span><h2>（${d.w}）${esc(d.t)}</h2><p>${esc(d.p)}</p></div><div class="grid">${trans(d)}${d.r.map(k=>card(k,d)).join('')}</div></section>`).join('');
+ document.getElementById('nav').innerHTML=`<a href="#prep" data-id="prep"><b>✅</b>行前準備</a>`+D.map(d=>`<a href="#${d.id}" data-id="${d.id}" class="${d.d===today?'today':''}"><b>${md(d.d)}</b>${d.w}・${esc(d.s)}</a>`).join('');
+ document.getElementById('main').innerHTML=prepHtml()+D.map(d=>`<section class="day" id="${d.id}"><div class="dh"><span class="num">${md(d.d)}</span><h2>（${d.w}）${esc(d.t)}</h2><p>${esc(d.p)}</p></div><div class="grid">${trans(d)}${tipCard(TIPS[d.id])}${d.id==='dec11'?tipCard(SHOP):''}${d.r.map(k=>card(k,d)).join('')}</div></section>`).join('');
  mark();tick();
  for(const h of document.querySelectorAll('.fd.hit')){const p=h.parentElement;p.scrollLeft=Math.max(0,h.offsetLeft-p.offsetLeft-70)}
 }
