@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴伐利亞雪況速覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical trip companion, glanceable on a phone at a bus stop
+   IDEA: an alpine trail-signpost board — one plank per day, regions as signs
+   PICTURE: per-day board with forecast strip + webcam frames, large temps
+   COLOUR and TYPE: snow white, Bavarian blue #1c5aa6, Christmas-market red #d23a2c; Noto Sans TC + Archivo numbers
+   LAYOUT: sticky day chips, one section per day, region cards in a responsive grid */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1520);--card:light-dark(#fff,#16212f);--ink:light-dark(#122033,#e8eef6);--mute:light-dark(#5b6b80,#94a6bc);--line:light-dark(#dde4ee,#243246);--blue:light-dark(#1c5aa6,#6aa5ee);--blueBg:light-dark(#e6f0fb,#14304f);--red:#d23a2c;--snow:light-dark(#0e7fb8,#7fd0ff)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f6f8fb;--card:#fff;--ink:#122033;--mute:#5b6b80;--line:#dde4ee;--blue:#1c5aa6;--blueBg:#e6f0fb;--snow:#0e7fb8}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Archivo,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue)}
+header{background:var(--blue);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 18px;position:relative;overflow:hidden}
+header svg{position:absolute;right:0;bottom:0;width:min(560px,70%);height:auto;opacity:.95;pointer-events:none}
+header h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.08;font-weight:900;text-wrap:balance;position:relative;max-width:16em}
+header p{margin:8px 0 0;position:relative;max-width:36em;opacity:.92}
+#mode{position:relative;margin-top:14px;display:inline-block;background:rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;font-size:14px;max-width:44em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:8px;padding:10px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+nav a b{font-family:Archivo,sans-serif}
+nav a.on{background:var(--blue);border-color:var(--blue);color:#fff}
+nav a.today::after{content:"今天";font-size:12px;background:var(--red);color:#fff;border-radius:6px;padding:1px 6px}
+main{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 60px}
+section.day{scroll-margin-top:72px;padding-top:26px}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.dh h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.1;font-weight:900}
+.dh .num{font-size:clamp(24px,3.4vw,32px);font-weight:800;color:var(--red)}
+.dh p{margin:0;color:var(--mute);flex-basis:100%;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.rt{padding:14px 16px 6px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rt h3{margin:0;font-size:20px;line-height:1.2}
+.rt small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.now{text-align:right;flex:none}
+.now .t{font-size:34px;font-weight:800;line-height:1}
+.now .w{font-size:13px;color:var(--mute);white-space:nowrap}
+.fc{display:flex;overflow-x:auto;gap:2px;padding:6px 10px 10px;scroll-snap-type:x mandatory}
+.fd{flex:0 0 66px;scroll-snap-align:start;text-align:center;border-radius:10px;padding:6px 2px;font-size:13px;line-height:1.35}
+.fd.hit{background:var(--blueBg);outline:2px solid var(--blue)}
+.fd .d{color:var(--mute);font-size:12px}
+.fd .i{font-size:13px;font-weight:700;min-height:2.7em;display:flex;align-items:center;justify-content:center}
+.fd .hl{font-weight:700}
+.fd .s{color:var(--snow);font-weight:700}
+.fd .p{color:var(--mute);font-size:12px}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 10px}
+.cam{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,var(--blueBg),var(--line));text-decoration:none;color:var(--ink)}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 5px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.cam.off img{display:none}
+.cam.off span{inset:0;background:none;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:13px;padding:6px}
+.cam.off span::after{content:"點開看即時畫面 ↗";color:var(--blue);font-size:12px;margin-top:3px}
+.links{display:flex;flex-wrap:wrap;gap:6px;padding:12px 10px 14px;margin-top:auto}
+.links a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:40px;display:inline-flex;align-items:center}
+.links a.w{background:var(--blueBg);border-color:transparent}
+.note{color:var(--mute);font-size:13px;padding:0 16px 4px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:600px){header svg{opacity:.35}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 560 150" aria-hidden="true"><path d="M0 150 L90 70 L130 100 L210 30 L270 88 L330 55 L410 120 L470 80 L560 140 V150Z" fill="#0f3f7a"/><path d="M210 30 L232 52 L222 50 L210 58 L198 49 L190 48Z M330 55 L345 70 L334 68 L322 72Z M90 70 L104 83 L94 82 L82 77Z" fill="#fff"/><path d="M0 150 L60 118 L140 135 L230 100 L320 128 L420 105 L560 130 V150Z" fill="#f6f8fb" opacity=".9"/></svg>
+<h1>巴伐利亞 12/5–12/12 天氣＋雪況</h1>
+<p>依行程日期排列：每天只看會去的地方，預報、即時攝影機、DWD 警報一次到位。</p>
+<div id="mode">正在載入即時天氣…</div>
+</header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main id="main"><noscript><p>這個檢視器沒有執行 JavaScript，請改用 Safari／Chrome 開啟。</p></noscript></main>
+<footer>天氣資料：Open-Meteo（DWD ICON 等模型）｜攝影機影像：foto-webcam.eu、Panomax，版權屬原網站。雪量為該地點高度的預估新雪量。Seefeld 位於奧地利，警報請看奧地利氣象局。</footer>
+<script>
+{
+const FW=s=>({img:`https://www.foto-webcam.eu/webcam/${s}/current/720.jpg`,url:`https://www.foto-webcam.eu/webcam/${s}/`});
+const PX=id=>`https://live-image.panomax.com/cams/${id}/recent_optimized.jpg`;
+const DWD={t:'DWD 官方警報',u:'https://www.dwd.de/warnungen'};
+const GAPW={t:'加米施縣警報',u:'https://www.wetterkontor.de/warnungen/warnung.asp?id=GAP'};
+const R={
+ muc:{n:'慕尼黑 München',a:519,lat:48.1374,lon:11.5755,cams:[],links:[{t:'市區攝影機（瑪麗恩廣場等）',u:'https://www.muenchen.de/en/sights/webcam-live-munich-marienplatz-olympiapark-and-more'},{t:'munich.travel 攝影機',u:'https://munich.travel/en/webcam'},DWD]},
+ gap:{n:'加米施 Garmisch-Partenkirchen',a:708,lat:47.4917,lon:11.0955,cams:[{...FW('wank'),c:'Wank 山屋 → 看向楚格峰'},{...FW('meilerhuette-nord'),c:'Meilerhütte 韋特施泰因山'}],links:[GAPW,DWD]},
+ mit:{n:'米滕瓦爾德 Mittenwald',a:913,lat:47.4425,lon:11.2619,cams:[],links:[{t:'Alpenwelt Karwendel 攝影機（教堂、小鎮）',u:'https://alpenwelt-karwendel.de/en/webcams'},GAPW,DWD]},
+ see:{n:'西菲爾德 Seefeld in Tirol 🇦🇹',a:1180,lat:47.3297,lon:11.1878,cams:[{img:PX(431),url:'https://seefeld.com/en/weather-webcam',c:'Seekirchl 小教堂（玩雪盆處）'},{img:PX(409),url:'https://seefeld.com/en/weather-webcam',c:'村廣場（聖誕市集）'},{img:PX(368),url:'https://seefeld.com/en/weather-webcam',c:'Rosshütte 1760m'}],links:[{t:'Seefeld 官方天氣＋攝影機',u:'https://seefeld.com/en/weather-webcam'}]},
+ zug:{n:'楚格峰／冰川平台 Zugspitzplatt',a:2600,lat:47.4080,lon:10.9850,cams:[{...FW('zugspitze-nord'),c:'峰頂 → 往北看'}],links:[{t:'冰川平台攝影機（Zugspitze Süd）',u:'https://www.bergfex.com/zugspitze/webcams/c13681/'},{t:'SonnAlpin 餐廳攝影機',u:'https://www.bergfex.com/zugspitze/webcams/c18988/'},GAPW],note:'山頂與冰川平台的高度差很大，預報以約 2600m 計算；風大時纜車可能停駛。'},
+ eib:{n:'艾比湖 Eibsee',a:973,lat:47.4566,lon:10.9726,cams:[{...FW('eibsee-hotel'),c:'Eibsee 飯店 → 楚格峰'},{...FW('eibsee-nord'),c:'纜車支柱 → 看艾比湖'},{...FW('bzb-tal'),c:'纜車山下站'}],links:[GAPW]},
+ oba:{n:'上阿瑪高 Oberammergau',a:837,lat:47.5976,lon:11.0673,cams:[],links:[{t:'Ammergauer Alpen 攝影機',u:'https://www.ammergauer-alpen.de/en/webcams'},GAPW]},
+ neu:{n:'新天鵝堡 Schwangau／Füssen',a:800,lat:47.5576,lon:10.7498,cams:[{...FW('tegelberg'),c:'Tegelberg → 福森、天鵝堡一帶'}],links:[{t:'城堡 360° 攝影機',u:'https://www.feratel.com/en/webcams/germany/schwangau-neuschwanstein.html'},{t:'Füssen 攝影機',u:'https://en.fuessen.de/service/webcams.html'},DWD]},
+ wie:{n:'維斯朝聖教堂 Wieskirche',a:870,lat:47.6810,lon:10.8983,cams:[],links:[DWD]},
+ kon:{n:'國王湖 Königssee',a:603,lat:47.5925,lon:12.9870,cams:[],links:[{t:'Jenner 山頂攝影機（看國王湖）',u:'https://www.feratel.com/en/webcams/germany/bavaria/schoenau-am-koenigssee-jenner-bergstation'},{t:'國家公園攝影機',u:'https://nationalpark-berchtesgaden.bayern.de/english/service/media/webcam/index.htm'},DWD]}
+};
+const D=[
+ {id:'dec05',d:'2026-12-05',w:'六',s:'加米施',t:'抵達 → 加米施',p:'07:05 抵慕尼黑機場，搭 FlixBus／DB 到加米施，住 moun10。',r:['gap','muc']},
+ {id:'dec06',d:'2026-12-06',w:'日',s:'米滕瓦爾德',t:'米滕瓦爾德＋西菲爾德',p:'09:00 火車往 Mittenwald → 12:30 往 Seefeld 玩雪盆、聖誕市集 → 17:00 回加米施。',r:['mit','see','gap']},
+ {id:'dec07',d:'2026-12-07',w:'一',s:'楚格峰',t:'楚格峰',p:'08:00 上楚格峰 → 11:00 冰川平台玩雪 → 13:00 齒軌火車下艾比湖 → 16:00 回加米施。',r:['zug','eib','gap']},
+ {id:'dec08',d:'2026-12-08',w:'二',s:'慕尼黑',t:'移動到慕尼黑',p:'09:00 搭車前往慕尼黑，下午逛聖誕市集。',r:['muc']},
+ {id:'dec09',d:'2026-12-09',w:'三',s:'新天鵝堡',t:'新天鵝堡一日遊',p:'上阿瑪高 → 新天鵝堡 → 維斯朝聖教堂，18:30 回慕尼黑。',r:['oba','neu','wie']},
+ {id:'dec10',d:'2026-12-10',w:'四',s:'國王湖',t:'國王湖一日遊',p:'10:30 抵國王湖，18:30 回慕尼黑。',r:['kon']},
+ {id:'dec11',d:'2026-12-11',w:'五',s:'慕尼黑',t:'慕尼黑市區',p:'穀物市場、慕尼黑皇宮、Wittelsbacherplatz 聖誕市集。',r:['muc']},
+ {id:'dec12',d:'2026-12-12',w:'六',s:'回台',t:'搭機回台',p:'08:30 出發往機場，BR72 11:30 起飛。',r:['muc']}
+];
+const KEYS=Object.keys(R);
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin'}).format(new Date());
+const WC=c=>c==null?'—':c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'霧':c<=57?'毛毛雨':c<=65?'雨':c<=67?'凍雨':c<=75?'下雪':c===77?'霰':c<=82?'陣雨':c<=86?'陣雪':'雷雨';
+const md=s=>s.slice(5).replace('-','/');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let FC=null;
+const windy=r=>`https://www.windy.com/?${r.lat},${r.lon},11`;
+
+function card(k,day){
+ const r=R[k],f=FC&&FC[k];
+ let now='',strip='';
+ if(f){
+  const c=f.current||{};
+  now=`<div class="now"><div class="t num">${Math.round(c.temperature_2m)}°</div><div class="w">現在 ${WC(c.weather_code)}${c.snowfall>0?' ❄':''}</div></div>`;
+  const dl=f.daily;
+  strip='<div class="fc">'+dl.time.map((t,i)=>{
+   const sn=dl.snowfall_sum[i];
+   return `<div class="fd${t===day.d?' hit':''}"><div class="d num">${md(t)}</div><div class="i">${WC(dl.weather_code[i])}</div><div class="hl num">${Math.round(dl.temperature_2m_max[i])}° / ${Math.round(dl.temperature_2m_min[i])}°</div><div class="s num">${sn>0?'❄ '+sn.toFixed(1)+'cm':'&nbsp;'}</div><div class="p num">降水 ${dl.precipitation_probability_max[i]??'—'}%</div></div>`}).join('')+'</div>';
+ }
+ const cams=r.cams.length?'<div class="cams">'+r.cams.map(c=>`<a class="cam" href="${c.url}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${c.img}"><span>${esc(c.c)}</span></a>`).join('')+'</div>':'';
+ const links=`<div class="links"><a class="w" href="${windy(r)}" target="_blank" rel="noopener">Windy 預報</a>`+r.links.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')+'</div>';
+ return `<article class="rc"><div class="rt"><div><h3>${esc(r.n)}</h3><small class="num">海拔約 ${r.a} m</small></div>${now}</div>${strip}${r.note?`<div class="note">${esc(r.note)}</div>`:''}${cams}${links}</article>`;
+}
+function render(){
+ document.getElementById('nav').innerHTML=D.map(d=>`<a href="#${d.id}" data-id="${d.id}" class="${d.d===today?'today':''}"><b>${md(d.d)}</b>${d.w}・${esc(d.s)}</a>`).join('');
+ document.getElementById('main').innerHTML=D.map(d=>`<section class="day" id="${d.id}"><div class="dh"><span class="num">${md(d.d)}</span><h2>（${d.w}）${esc(d.t)}</h2><p>${esc(d.p)}</p></div><div class="grid">${d.r.map(k=>card(k,d)).join('')}</div></section>`).join('');
+ mark();
+ for(const h of document.querySelectorAll('.fd.hit')){const p=h.parentElement;p.scrollLeft=Math.max(0,h.offsetLeft-p.offsetLeft-70)}
+}
+function mark(){
+ const id=location.hash.slice(1);
+ for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.id===id);
+}
+document.addEventListener('error',e=>{const c=e.target.closest&&e.target.closest('.cam');if(c)c.classList.add('off')},true);
+addEventListener('hashchange',mark);
+const mode=document.getElementById('mode');
+function setMode(t){mode.textContent=t}
+
+render();
+const first=D.find(d=>d.d===today);
+if(!location.hash&&first){location.hash=first.id}else{const s=location.hash&&document.getElementById(location.hash.slice(1));if(s)s.scrollIntoView()}
+
+const url='https://api.open-meteo.com/v1/forecast?latitude='+KEYS.map(k=>R[k].lat).join(',')+'&longitude='+KEYS.map(k=>R[k].lon).join(',')+'&elevation='+KEYS.map(k=>R[k].a).join(',')+'&current=temperature_2m,weather_code,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Europe%2FBerlin&start_date=2026-12-05&end_date=2026-12-12';
+let cached=null;try{cached=JSON.parse(localStorage.getItem('bav-fc')||'null')}catch(e){}
+fetch(url).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ const arr=Array.isArray(j)?j:[j];FC={};KEYS.forEach((k,i)=>FC[k]=arr[i]);
+ try{localStorage.setItem('bav-fc',JSON.stringify({t:Date.now(),FC}))}catch(e){}
+ const h=location.hash;render();if(h){const s=document.getElementById(h.slice(1));if(s)s.scrollIntoView()}
+ setMode('即時預報已更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'（藍框＝那天的行程日）');
+}).catch(()=>{
+ if(cached&&cached.FC){FC=cached.FC;render();setMode('目前離線，顯示 '+new Date(cached.t).toLocaleString('zh-TW')+' 存下的預報')}
+ else setMode('無法載入即時天氣：請確認網路連線，或點各卡片連結看天氣／攝影機。');
+});
+}
+</script>
+</body>
+</html>
