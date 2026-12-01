@@ -82,6 +82,23 @@ section.day{scroll-margin-top:72px;padding-top:26px}
 .lb .ll{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lb .ll a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px;display:inline-flex;align-items:center}
 .lb .ll a.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.live{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.live .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.live .lh b{color:var(--ink);font-size:14px}
+.live button{font:inherit;font-size:13px;border:1px solid var(--blue);background:var(--card);color:var(--blue);border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer}
+.live button:disabled{opacity:.5;cursor:wait}
+.it{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.it:first-of-type{border-top:0}
+.it .dp{font-size:20px;font-weight:800;min-width:3em}
+.it s{color:var(--mute);font-size:13px}
+.it .dl{color:var(--red);font-weight:700}
+.it .ok{color:#1f8a4c;font-weight:700;font-size:12px}
+.it .ln{font-weight:700}
+.it .tk{background:var(--blueBg);border-radius:6px;padding:0 6px}
+.it .tk.chg{background:var(--red);color:#fff}
+.it .rest{color:var(--mute);font-size:13px;flex-basis:100%}
+.it.cx .dp,.it.cx .ln{text-decoration:line-through;color:var(--mute)}
+.live .msg{font-size:13px;color:var(--mute);padding:6px 0}
 .cd{display:inline-block;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .cd.past{background:var(--line);color:var(--mute)}
 @media(max-width:480px){.leg{grid-template-columns:1fr}.lt{text-align:left;display:flex;gap:10px;align-items:baseline}}
@@ -100,7 +117,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </header>
 <nav><div class="scroll" id="nav"></div></nav>
 <main id="main"><noscript><p>這個檢視器沒有執行 JavaScript，請改用 Safari／Chrome 開啟。</p></noscript></main>
-<footer>天氣資料：Open-Meteo（DWD ICON 等模型）｜攝影機影像：foto-webcam.eu、Panomax，版權屬原網站。雪量為該地點高度的預估新雪量。Seefeld 位於奧地利，警報請看奧地利氣象局。<br>交通時刻是規劃用，實際班次、月台與誤點請以 DB Navigator App 或站內看板為準。今日交通卡片的倒數以德國時間計算。</footer>
+<footer>天氣資料：Open-Meteo（DWD ICON 等模型）｜攝影機影像：foto-webcam.eu、Panomax，版權屬原網站。雪量為該地點高度的預估新雪量。Seefeld 位於奧地利，警報請看奧地利氣象局。<br>即時班次資料：<a href="https://transitous.org/sources" target="_blank" rel="noopener">Transitous</a>（開放時刻表與即時資料，© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors）；上車前請再對照 DB Navigator App 或站內看板。倒數以德國時間計算。｜<a href="https://github.com/YYPIGG/bavaria-weather" target="_blank" rel="noopener">原始碼與聯絡</a></footer>
 <script>
 {
 const FW=s=>({img:`https://www.foto-webcam.eu/webcam/${s}/current/720.jpg`,url:`https://www.foto-webcam.eu/webcam/${s}/`});
@@ -138,6 +155,8 @@ const MAP=(q,t='上車點地圖')=>({t,u:`https://www.google.com/maps/search/?ap
 const ZUG={t:'楚格峰官方時刻表',u:'https://zugspitze.de/de/Service-Informationen/Oeffnungszeiten',p:1};
 const HBF_TIP='München Hbf 很大：S-Bahn 在地下（tief），往 Garmisch 的區間車在主大廳北側的「Starnberger Flügelbahnhof」27–36 號月台。換車請預留至少 10 分鐘，推車請找電梯。';
 const SEE_TIP='Deutschland-／Bayern-／Werdenfels-Ticket 只到 Mittenwald。Mittenwald→Seefeld 這段在奧地利，要另買 ÖBB 車票，或買 Werdenfels 票時加購「+Innsbruck」（每人約 €5）。';
+// 車站座標（給即時班次查詢用）
+const P={muc_ap:'48.3537,11.7861',gap:'47.4918,11.0975',mit:'47.4400,11.2640',see:'47.3290,11.1880',zug:'47.4082,10.9852',eib:'47.4566,10.9726',hbf:'48.1402,11.5600'};
 const T={
  dec05:[
   {t:['08:50','10:50'],m:'🚌',n:'FlixBus 慕尼黑機場 → 加米施',dur:'約 2 小時',
@@ -149,7 +168,7 @@ const T={
    b:'機場 S-Bahn 站「Flughafen München」在第一、二航廈中間的地下樓層。搭 S8 或 S1 到 München Hbf（約 40 分）。S1 會在 Neufahrn 分車，記得看車廂顯示。',
    a:'到 München Hbf 後換搭 RB6 到 Garmisch-Partenkirchen（約 11:55／12:55 抵達）',
    tip:HBF_TIP,
-   l:[DBQ('Flughafen München','Garmisch-Partenkirchen','2026-12-05','09:30'),MAP('Starnberger Flügelbahnhof München Hbf','Hbf 27–36 月台位置')]},
+   q:[P.muc_ap,P.gap],l:[DBQ('Flughafen München','Garmisch-Partenkirchen','2026-12-05','09:30'),MAP('Starnberger Flügelbahnhof München Hbf','Hbf 27–36 月台位置')]},
   {t:['抵達'],m:'🚶',n:'加米施車站 → 住宿 moun10',dur:'步行約 2 分鐘',
    b:'出火車站過馬路就到，就在車站對面。',a:'moun10',
    l:[GW('Garmisch-Partenkirchen Bahnhof','moun10 Garmisch-Partenkirchen')]}
@@ -158,41 +177,41 @@ const T={
   {t:['09:00'],m:'🚆',n:'加米施 → 米滕瓦爾德',dur:'約 20 分',
    b:'Garmisch-Partenkirchen 火車站。看月台電子看板，目的地是 Mittenwald／Seefeld／Innsbruck 的車都會經過 Mittenwald。',
    a:'Mittenwald 車站，步行到小鎮中心約 5–10 分',
-   l:[DBQ('Garmisch-Partenkirchen','Mittenwald','2026-12-06','09:00'),GM('Garmisch-Partenkirchen Bahnhof','Mittenwald Bahnhof')]},
+   q:[P.gap,P.mit],l:[DBQ('Garmisch-Partenkirchen','Mittenwald','2026-12-06','09:00'),GM('Garmisch-Partenkirchen Bahnhof','Mittenwald Bahnhof')]},
   {t:['12:30'],m:'🚆',n:'米滕瓦爾德 → 西菲爾德（奧地利）',dur:'約 20 分',
    b:'Mittenwald 車站，搭往 Seefeld／Innsbruck 方向的列車。這段班次不多，大約每 1–2 小時一班；查到的時刻可能是 12:25，請提早到月台。',
    a:'Seefeld in Tirol 車站，步行到 Seekirchl 小教堂玩雪盆',
    tip:SEE_TIP,
-   l:[DBQ('Mittenwald','Seefeld in Tirol','2026-12-06','12:15'),GW('Seefeld in Tirol Bahnhof','Seekirchl Seefeld in Tirol')]},
+   q:[P.mit,P.see],l:[DBQ('Mittenwald','Seefeld in Tirol','2026-12-06','12:15'),GW('Seefeld in Tirol Bahnhof','Seekirchl Seefeld in Tirol')]},
   {t:['17:00'],m:'🚆',n:'西菲爾德 → 加米施',dur:'約 1 小時（直達或在 Mittenwald 換車）',
    b:'Seefeld in Tirol 車站。看板目的地是 Garmisch-Partenkirchen 或 München 的車可以直達；若只到 Mittenwald，就在那裡換車。',
    a:'Garmisch-Partenkirchen 車站，對面就是 moun10',
    tip:'回程同樣跨國：持德國票的話，Seefeld→Mittenwald 這段要有 ÖBB 車票。',
-   l:[DBQ('Seefeld in Tirol','Garmisch-Partenkirchen','2026-12-06','16:45')]}
+   q:[P.see,P.gap],l:[DBQ('Seefeld in Tirol','Garmisch-Partenkirchen','2026-12-06','16:45')]}
  ],
  dec07:[
   {t:['08:15'],m:'🚞',n:'楚格峰齒軌火車 Zahnradbahn（RB64）→ 冰川平台',dur:'約 09:28 到 Zugspitzplatt',
    b:'楚格峰鐵路站「Zugspitzbahnhof」就在 DB 加米施火車站旁，從 moun10 步行約 3 分。在這裡的售票處買楚格峰票，票價已含齒軌火車。',
    a:'Zugspitzplatt 冰川平台（2600 m），再搭冰川纜車 Gletscherbahn 上峰頂',
    tip:'往上的班次：07:39、08:15、09:15…之後每小時 :15 一班。德國票（Deutschland-Ticket）只能搭到 Grainau，再往上要另外買楚格峰票。',
-   l:[ZUG,MAP('Zugspitzbahnhof Garmisch-Partenkirchen')]},
+   q:[P.gap,P.zug],l:[ZUG,MAP('Zugspitzbahnhof Garmisch-Partenkirchen')]},
   {t:['12:30','13:30'],m:'🚞',n:'齒軌火車下山 冰川平台 → 艾比湖',dur:'約 45 分',
    b:'Zugspitzplatt 冰川平台的齒軌火車站。行程表寫 13:00，但官方往下的班次是每小時 :30，請搭 12:30 或 13:30。',
-   a:'Eibsee 站，下車就是湖邊',
+   a:'Eibsee 站，下車就是湖邊',q:[P.zug,P.eib],
    tip:'也可以從峰頂直接搭 Seilbahn Zugspitze 纜車下到艾比湖（約 10 分）。',
    l:[ZUG]},
   {t:['15:15','16:15'],m:'🚞',n:'艾比湖 → 加米施',dur:'約 40 分',
    b:'Eibsee 齒軌火車站（纜車山下站旁）。往加米施的車在每小時 :15 發車。',
    a:'Garmisch-Partenkirchen Zugspitzbahnhof（在 DB 車站旁）',
    tip:'行程表寫 16:00 回程 → 搭 16:15。冬天最後一班是 17:15（18:15 那班只在 7–8 月開）。',
-   l:[ZUG,MAP('Eibsee Zugspitzbahn Bahnhof','艾比湖車站位置')]}
+   q:[P.eib,P.gap],l:[ZUG,MAP('Eibsee Zugspitzbahn Bahnhof','艾比湖車站位置')]}
  ],
  dec08:[
   {t:['09:00'],m:'🚆',n:'加米施 → 慕尼黑總站',dur:'約 1 小時 20 分',
    b:'Garmisch-Partenkirchen 車站，搭目的地是 München Hbf 的 RB6／RE61。',
    a:'München Hbf（Starnberger Flügelbahnhof 27–36 號月台）',
    tip:'到站後往月台盡頭走，從主大廳北側（Arnulfstraße／Dachauer Straße 方向）出站，飯店就在附近。',
-   l:[DBQ('Garmisch-Partenkirchen','München Hbf','2026-12-08','09:00')]},
+   q:[P.gap,P.hbf],l:[DBQ('Garmisch-Partenkirchen','München Hbf','2026-12-08','09:00')]},
   {t:['抵達'],m:'🚶',n:'慕尼黑總站 → AdvaStay by KING\'s',dur:'步行約 5 分',
    b:'從總站北側出口出去，往 Dachauer Straße 走。',a:'Dachauer Str. 12（Check-in 15:00 起，可先寄放行李）',
    l:[GW('München Hauptbahnhof','AdvaStay by KING\'s, Dachauer Str. 12, 80335 München')]}
@@ -216,7 +235,7 @@ const T={
    b:'步行到 München Hbf，下到地下 S-Bahn 月台（Hbf tief），搭 S8 或 S1 往 Flughafen München。S1 會在 Neufahrn 分車，要坐往 Flughafen 的車廂。',
    a:'Flughafen München（在兩座航廈中間），BR72 在第二航廈（Terminal 2）報到',
    tip:'另一個選擇：Lufthansa Express Bus 從總站出發，每 20 分一班，約 45 分到機場。',
-   l:[DBQ('München Hbf','Flughafen München','2026-12-12','08:30'),GM('München Hauptbahnhof','Munich Airport Terminal 2')]}
+   q:[P.hbf,P.muc_ap],l:[DBQ('München Hbf','Flughafen München','2026-12-12','08:30'),GM('München Hauptbahnhof','Munich Airport Terminal 2')]}
  ]
 };
 const berlin=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,m:+p.hour*60+ +p.minute}};
@@ -230,11 +249,60 @@ function cdHtml(day,times){
 }
 function trans(day){
  const L=T[day.id];if(!L)return'';
- return`<section class="tr" aria-label="交通"><h3>🚦 今日交通 <small>上車位置＋時刻查詢</small></h3>`+L.map(g=>{
+ return`<section class="tr" aria-label="交通"><h3>🚦 今日交通 <small>左邊時間為原定行程；即時班次依現在時間查詢</small></h3>`+L.map((g,i)=>{
   const tt=g.t.map(s=>`<div class="h num">${esc(s)}</div>`).join('');
   return`<div class="leg"><div class="lt"><div class="m" aria-hidden="true">${g.m}</div>${tt}</div><div class="lb"><b>${esc(g.n)}</b><span class="dur">${esc(g.dur)}</span><span data-cd="${g.t.join(',')}"></span>`+
   `<p class="bd">${esc(g.b)}</p>`+(g.a?`<p class="ar">${esc(g.a)}</p>`:'')+(g.tip?`<p class="tip">${esc(g.tip)}</p>`:'')+
-  `<div class="ll">${g.l.map(x=>`<a class="${x.p?'p':''}" href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div></div></div>`}).join('')+'</section>';
+  `<div class="ll">${g.l.map(x=>`<a class="${x.p?'p':''}" href="${x.u}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join('')}</div>`+
+  (g.q?`<div class="live" data-live="${day.id}:${i}">${liveBody(day.id,i)}</div>`:'')+`</div></div>`}).join('')+'</section>';
+}
+// ── 即時班次：Transitous（MOTIS）開放資料，依現在時間查接下來的班次 ──
+const API='https://api.transitous.org/api/v6/plan';
+const LIVE={}; // key -> {t:查詢時間, s:'ok'|'err'|'load', its:[]}
+const hm=iso=>new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));
+const isTransit=l=>l.mode!=='WALK'&&l.mode!=='BIKE'&&l.mode!=='CAR';
+function qTime(dayId,i){
+ const day=D.find(d=>d.id===dayId),n=berlin();
+ if(n.d>=day.d)return new Date(Date.now()-2*60000).toISOString(); // 當天（或已過）：從現在開始
+ const h=(T[dayId][i].t.find(s=>/^\d\d:\d\d$/.test(s))||'08:00');
+ return `${day.d}T${h}:00+01:00`; // 還沒到：從原定時間開始預覽
+}
+function liveBody(dayId,i){
+ const k=dayId+':'+i,c=LIVE[k],day=D.find(d=>d.id===dayId),isToday=berlin().d===day.d;
+ const head=`<div class="lh"><b>🔄 ${isToday?'接下來的班次（即時）':'班次預覽'}</b><button type="button" data-go="${k}"${c&&c.s==='load'?' disabled':''}>${c?(c.s==='load'?'查詢中…':'重新查詢'):'查詢班次'}</button></div>`;
+ if(!c)return head+`<div class="msg">${isToday?'載入中…':'點「查詢班次」看這天原定時間起的班次；當天打開會自動顯示即時資訊（誤點、月台）。'}</div>`;
+ if(c.s==='load')return head+'<div class="msg">查詢中…</div>';
+ if(c.s==='err')return head+'<div class="msg">暫時查不到即時班次（網路或資料來源問題），請用上面的 DB 時刻查詢或官方時刻表。</div>';
+ if(!c.its.length)return head+'<div class="msg">這個時段查不到班次，請用上面的連結確認。</div>';
+ return head+c.its.map(it=>{
+  const tl=it.legs.filter(isTransit);if(!tl.length)return'';
+  const f=tl[0],last=tl[tl.length-1];
+  const dly=Math.round((new Date(f.startTime)-new Date(f.scheduledStartTime))/60000);
+  const cx=tl.some(l=>l.cancelled);
+  const tk=f.from.track?`<span class="tk${f.from.scheduledTrack&&f.from.scheduledTrack!==f.from.track?' chg':''}">月台 ${esc(f.from.track)}${f.from.scheduledTrack&&f.from.scheduledTrack!==f.from.track?'（改）':''}</span>`:'';
+  const ln=tl.map(l=>esc(l.displayName||l.routeShortName||l.tripShortName||l.mode)).join(' → ');
+  const mins=Math.round((new Date(f.startTime)-Date.now())/60000);
+  const rt=f.realTime?(dly>0?`<span class="dl">誤點 +${dly} 分</span>`:'<span class="ok">● 準點</span>'):'';
+  const rest=[f.headsign?'往 '+esc(f.headsign):'',it.transfers?`轉乘 ${it.transfers} 次（${tl.slice(1).map(l=>esc(l.from.name)).join('、')}）`:'直達',`${hm(last.endTime)} 抵達 ${esc(last.to.name)}`].filter(Boolean).join('・');
+  return`<div class="it${cx?' cx':''}"><span class="dp num">${hm(f.startTime)}</span>${dly>0?`<s class="num">${hm(f.scheduledStartTime)}</s>`:''}${cx?'<span class="dl">取消</span>':rt}<span class="ln">${ln}</span>${tk}${isToday&&mins>=0&&mins<180?`<span class="cd">${mins} 分後</span>`:''}<span class="rest">${rest}</span></div>`}).join('')+
+  `<div class="msg">德國時間 ${hm(new Date(c.t).toISOString())} 查詢・資料：Transitous・上車前請再看站內看板</div>`;
+}
+function paintLive(k){for(const el of document.querySelectorAll(`[data-live="${k}"]`)){const[a,b]=k.split(':');el.innerHTML=liveBody(a,+b)}}
+async function loadLive(k){
+ const[dayId,i]=k.split(':'),g=T[dayId][+i];
+ LIVE[k]={t:Date.now(),s:'load',its:[]};paintLive(k);
+ const u=`${API}?fromPlace=${E(g.q[0])}&toPlace=${E(g.q[1])}&time=${E(qTime(dayId,+i))}&timetableView=true&numItineraries=4&searchWindow=7200&maxTransfers=3&maxPreTransitTime=900&maxPostTransitTime=900`;
+ try{
+  const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
+  const its=(j.itineraries||[]).filter(it=>it.legs.some(isTransit)).sort((a,b)=>new Date(a.legs.find(isTransit).startTime)-new Date(b.legs.find(isTransit).startTime)).slice(0,4);
+  LIVE[k]={t:Date.now(),s:'ok',its};
+ }catch(e){LIVE[k]={t:Date.now(),s:'err',its:[]}}
+ paintLive(k);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)loadLive(b.dataset.go)});
+function autoLive(){ // 只自動查「今天」的路段，每段一次；之後由使用者按「重新查詢」
+ const day=D.find(d=>d.d===berlin().d);if(!day||!T[day.id])return;
+ T[day.id].forEach((g,i)=>{const k=day.id+':'+i;if(g.q&&!LIVE[k])loadLive(k)});
 }
 function tick(){for(const s of document.querySelectorAll('section.day')){const day=D.find(d=>d.id===s.id);for(const c of s.querySelectorAll('[data-cd]'))c.innerHTML=cdHtml(day,c.dataset.cd.split(','))}}
 setInterval(tick,30000);
@@ -276,7 +344,7 @@ addEventListener('hashchange',mark);
 const mode=document.getElementById('mode');
 function setMode(t){mode.textContent=t}
 
-render();
+render();autoLive();
 const first=D.find(d=>d.d===today);
 if(!location.hash&&first){location.hash=first.id}else{const s=location.hash&&document.getElementById(location.hash.slice(1));if(s)s.scrollIntoView()}
 
