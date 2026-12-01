@@ -129,7 +129,7 @@ const R={
  gap:{n:'加米施 Garmisch-Partenkirchen',a:708,lat:47.4917,lon:11.0955,cams:[{...FW('wank'),c:'Wank 山屋 → 看向楚格峰'},{...FW('meilerhuette-nord'),c:'Meilerhütte 韋特施泰因山'}],links:[GAPW,DWD]},
  mit:{n:'米滕瓦爾德 Mittenwald',a:913,lat:47.4425,lon:11.2619,cams:[],links:[{t:'Alpenwelt Karwendel 攝影機（教堂、小鎮）',u:'https://alpenwelt-karwendel.de/en/webcams'},GAPW,DWD]},
  see:{n:'西菲爾德 Seefeld in Tirol 🇦🇹',a:1180,lat:47.3297,lon:11.1878,cams:[{img:PX(431),url:'https://seefeld.com/en/weather-webcam',c:'Seekirchl 小教堂（玩雪盆處）'},{img:PX(409),url:'https://seefeld.com/en/weather-webcam',c:'村廣場（聖誕市集）'},{img:PX(368),url:'https://seefeld.com/en/weather-webcam',c:'Rosshütte 1760m'}],links:[{t:'Seefeld 官方天氣＋攝影機',u:'https://seefeld.com/en/weather-webcam'}]},
- zug:{n:'楚格峰／冰川平台 Zugspitzplatt',a:2600,lat:47.4080,lon:10.9850,cams:[{...FW('zugspitze-nord'),c:'峰頂 → 往北看'}],links:[{t:'冰川平台攝影機（Zugspitze Süd）',u:'https://www.bergfex.com/zugspitze/webcams/c13681/'},{t:'SonnAlpin 餐廳攝影機',u:'https://www.bergfex.com/zugspitze/webcams/c18988/'},GAPW],note:'山頂與冰川平台的高度差很大，預報以約 2600m 計算；風大時纜車可能停駛。'},
+ zug:{n:'楚格峰／冰川平台 Zugspitzplatt',a:2600,lat:47.4080,lon:10.9850,cams:[{...FW('sonnalpin'),c:'SonnAlpin → 冰川平台（玩雪處）'},{...FW('zugspitze'),c:'峰頂 → 往東看'},{...FW('zugspitze-sued'),c:'峰頂 → 往南看（DWD）'},{...FW('zugspitze-nord'),c:'峰頂 → 往北看'}],links:[{t:'楚格峰官方攝影機',u:'https://zugspitze.de/de/Service-Informationen/Webcams'},{t:'峰頂 360° 即時攝影機',u:'https://zugspitze.panomax.com'},GAPW],note:'山頂與冰川平台的高度差很大，預報以約 2600m 計算；風大時纜車可能停駛。'},
  eib:{n:'艾比湖 Eibsee',a:973,lat:47.4566,lon:10.9726,cams:[{...FW('eibsee-hotel'),c:'Eibsee 飯店 → 楚格峰'},{...FW('eibsee-nord'),c:'纜車支柱 → 看艾比湖'},{...FW('bzb-tal'),c:'纜車山下站'}],links:[GAPW]},
  oba:{n:'上阿瑪高 Oberammergau',a:837,lat:47.5976,lon:11.0673,cams:[],links:[{t:'Ammergauer Alpen 攝影機',u:'https://www.ammergauer-alpen.de/en/webcams'},GAPW]},
  neu:{n:'新天鵝堡 Schwangau／Füssen',a:800,lat:47.5576,lon:10.7498,cams:[{...FW('tegelberg'),c:'Tegelberg → 福森、天鵝堡一帶'}],links:[{t:'城堡 360° 攝影機',u:'https://www.feratel.com/en/webcams/germany/schwangau-neuschwanstein.html'},{t:'Füssen 攝影機',u:'https://en.fuessen.de/service/webcams.html'},DWD]},
@@ -141,8 +141,8 @@ const D=[
  {id:'dec06',d:'2026-12-06',w:'日',s:'米滕瓦爾德',t:'米滕瓦爾德＋西菲爾德',p:'09:00 火車往 Mittenwald → 12:30 往 Seefeld 玩雪盆、聖誕市集 → 17:00 回加米施。',r:['mit','see','gap']},
  {id:'dec07',d:'2026-12-07',w:'一',s:'楚格峰',t:'楚格峰',p:'08:00 上楚格峰 → 11:00 冰川平台玩雪 → 13:00 齒軌火車下艾比湖 → 16:00 回加米施。',r:['zug','eib','gap']},
  {id:'dec08',d:'2026-12-08',w:'二',s:'慕尼黑',t:'移動到慕尼黑',p:'09:00 搭車前往慕尼黑，下午逛聖誕市集。',r:['muc']},
- {id:'dec09',d:'2026-12-09',w:'三',s:'新天鵝堡',t:'新天鵝堡一日遊',p:'上阿瑪高 → 新天鵝堡 → 維斯朝聖教堂，18:30 回慕尼黑。',r:['oba','neu','wie']},
- {id:'dec10',d:'2026-12-10',w:'四',s:'國王湖',t:'國王湖一日遊',p:'10:30 抵國王湖，18:30 回慕尼黑。',r:['kon']},
+ {id:'dec09',d:'2026-12-09',w:'三',s:'新天鵝堡',t:'新天鵝堡一日遊',p:'08:00 慕尼黑長途巴士總站（ZOB）8 號月台集合 → 上阿瑪高 → 新天鵝堡 → 維斯朝聖教堂，18:30 回慕尼黑。',r:['oba','neu','wie']},
+ {id:'dec10',d:'2026-12-10',w:'四',s:'國王湖',t:'國王湖一日遊',p:'07:45 慕尼黑長途巴士總站（ZOB）8 號月台集合 → 10:30 抵國王湖，18:30 回慕尼黑。',r:['kon']},
  {id:'dec11',d:'2026-12-11',w:'五',s:'慕尼黑',t:'慕尼黑市區',p:'穀物市場、慕尼黑皇宮、Wittelsbacherplatz 聖誕市集。',r:['muc']},
  {id:'dec12',d:'2026-12-12',w:'六',s:'回台',t:'搭機回台',p:'08:30 出發往機場，BR72 11:30 起飛。',r:['muc']}
 ];
@@ -219,15 +219,15 @@ const T={
  dec09:[
   {t:['07:30'],m:'🚶',n:'飯店 → 長途巴士站 ZOB（跟團集合）',dur:'步行約 15 分',
    b:'走 Dachauer Str.／Arnulfstraße 往西，到 Hackerbrücke 橋北端的 ZOB（Hackerbrücke 4）。也可以在 Hbf（tief）搭任一條 S-Bahn 坐 1 站到 Hackerbrücke，或搭 16／17 號電車。',
-   a:'ZOB München（Hackerbrücke 4），08:00 集合',
-   tip:'實際集合點以 kkday 憑證為準，出發前打開確認。',
+   a:'ZOB München（Hackerbrücke 4）8 號月台（Bussteig 8），08:00 集合',
+   tip:'若從 Hackerbrücke 橋上過來，要往下走到巴士停靠層，再跟著「Bussteig 8」的指標找月台；建議提早 10 分鐘到。',
    l:[GW('AdvaStay by KING\'s, Dachauer Str. 12, 80335 München','ZOB München Hackerbrücke 4'),MAP('ZOB München Hackerbrücke 4','ZOB 位置')]}
  ],
  dec10:[
   {t:['07:15'],m:'🚶',n:'飯店 → 長途巴士站 ZOB（跟團集合）',dur:'步行約 15 分',
    b:'跟 12/9 同一條路：往西走到 Hackerbrücke 橋北端的 ZOB；或在 Hbf（tief）搭 S-Bahn 坐 1 站到 Hackerbrücke。',
-   a:'ZOB München（Hackerbrücke 4），07:45 集合',
-   tip:'實際集合點以 kkday 憑證為準，出發前打開確認。',
+   a:'ZOB München（Hackerbrücke 4）8 號月台（Bussteig 8），07:45 集合',
+   tip:'跟 12/9 同一個集合點：ZOB 8 號月台。建議提早 10 分鐘到。',
    l:[GW('AdvaStay by KING\'s, Dachauer Str. 12, 80335 München','ZOB München Hackerbrücke 4')]}
  ],
  dec12:[
